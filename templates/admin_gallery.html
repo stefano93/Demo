@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+{% block title %}Admin: Gestione Galleria — ASD Dojo Karate{% endblock %}
+
+{% block content %}
+
+<div class="admin-header">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+      <div>
+        <div style="font-size:.8rem;color:var(--accent);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.3rem">
+          <i class="bi bi-shield-check me-1"></i>Pannello Admin
+        </div>
+        <h1 style="font-size:1.8rem;margin:0"><i class="bi bi-images me-2"></i>Gestione Galleria</h1>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="{{ url_for('dashboard') }}" class="btn-outline-karate btn-sm-karate" style="text-decoration:none">
+          <i class="bi bi-speedometer2"></i> Dashboard
+        </a>
+        <a href="{{ url_for('galleria') }}" class="btn-outline-karate btn-sm-karate" style="text-decoration:none">
+          <i class="bi bi-images"></i> Vedi Galleria
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+    <div class="row g-4">
+
+      <!-- Gallery Items Table -->
+      <div class="col-lg-8">
+
+        <!-- Images -->
+        <h3 style="font-size:1.15rem;margin-bottom:1rem">
+          <i class="bi bi-image text-accent me-2"></i>Foto
+          <span style="color:var(--text-muted);font-size:.85rem">({{ images|length }})</span>
+        </h3>
+
+        {% if images %}
+        <div class="admin-table-wrap mb-4">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Titolo</th>
+                <th>URL</th>
+                <th>Descrizione</th>
+                <th style="text-align:right">Azioni</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for img in images %}
+              <tr>
+                <td style="font-weight:500;min-width:120px">{{ img.title }}</td>
+                <td style="max-width:160px">
+                  {% if img.url %}
+                  <a href="{{ img.url }}" target="_blank" style="font-size:.78rem;color:var(--accent);word-break:break-all">
+                    {{ img.url[:40] }}{% if img.url|length > 40 %}…{% endif %}
+                  </a>
+                  {% else %}
+                  <span style="font-size:.8rem;color:var(--text-muted)">Nessun URL</span>
+                  {% endif %}
+                </td>
+                <td style="font-size:.82rem;color:var(--text-muted);max-width:140px">
+                  {{ img.description[:50] if img.description else '—' }}
+                </td>
+                <td style="text-align:right">
+                  <form method="POST" action="{{ url_for('admin_galleria') }}"
+                        onsubmit="return confirm('Rimuovere questo elemento?')"
+                        style="display:inline">
+                    <input type="hidden" name="action" value="delete">
+                    <input type="hidden" name="item_id" value="{{ img.id }}">
+                    <button type="submit" class="btn-karate btn-sm-karate" style="padding:.3rem .7rem;font-size:.8rem">
+                      <i class="bi bi-trash3"></i>
+                    </button>
+                  </form>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="text-center py-3 mb-4" style="color:var(--text-muted);background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius)">
+          <p class="mb-0" style="font-size:.9rem">Nessuna foto nella galleria.</p>
+        </div>
+        {% endif %}
+
+        <!-- Videos -->
+        <h3 style="font-size:1.15rem;margin-bottom:1rem">
+          <i class="bi bi-play-circle text-accent me-2"></i>Video
+          <span style="color:var(--text-muted);font-size:.85rem">({{ videos|length }})</span>
+        </h3>
+
+        {% if videos %}
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Titolo</th>
+                <th>URL Embed</th>
+                <th>Descrizione</th>
+                <th style="text-align:right">Azioni</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for vid in videos %}
+              <tr>
+                <td style="font-weight:500">{{ vid.title }}</td>
+                <td style="max-width:160px">
+                  {% if vid.url %}
+                  <span style="font-size:.78rem;color:var(--text-muted);word-break:break-all">
+                    {{ vid.url[:45] }}{% if vid.url|length > 45 %}…{% endif %}
+                  </span>
+                  {% else %}
+                  <span style="font-size:.8rem;color:var(--text-muted)">Nessun URL</span>
+                  {% endif %}
+                </td>
+                <td style="font-size:.82rem;color:var(--text-muted);max-width:140px">
+                  {{ vid.description[:50] if vid.description else '—' }}
+                </td>
+                <td style="text-align:right">
+                  <form method="POST" action="{{ url_for('admin_galleria') }}"
+                        onsubmit="return confirm('Rimuovere questo video?')"
+                        style="display:inline">
+                    <input type="hidden" name="action" value="delete">
+                    <input type="hidden" name="item_id" value="{{ vid.id }}">
+                    <button type="submit" class="btn-karate btn-sm-karate" style="padding:.3rem .7rem;font-size:.8rem">
+                      <i class="bi bi-trash3"></i>
+                    </button>
+                  </form>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="text-center py-3" style="color:var(--text-muted);background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius)">
+          <p class="mb-0" style="font-size:.9rem">Nessun video nella galleria.</p>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Add Gallery Item Form -->
+      <div class="col-lg-4">
+        <div class="add-form-card">
+          <h3><i class="bi bi-plus-circle text-accent me-2"></i>Aggiungi Elemento</h3>
+          <form method="POST" action="{{ url_for('admin_galleria') }}">
+            <input type="hidden" name="action" value="add">
+
+            <div class="form-group">
+              <label class="form-label">Titolo *</label>
+              <input type="text" name="title" class="form-control" placeholder="Es: Campionato 2025" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Tipo</label>
+              <select name="type" class="form-control" id="media-type" onchange="updateUrlLabel()">
+                <option value="image">📷 Foto</option>
+                <option value="video">🎬 Video</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" id="url-label">URL Immagine</label>
+              <input type="url" name="url" class="form-control" id="url-input"
+                     placeholder="https://esempio.com/foto.jpg">
+              <div class="form-hint" id="url-hint">
+                Inserisci l'URL di un'immagine. Lascia vuoto per usare il placeholder.
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Descrizione</label>
+              <textarea name="description" class="form-control"
+                        placeholder="Breve descrizione…" rows="3"></textarea>
+            </div>
+
+            <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:8px;padding:.85rem;font-size:.8rem;color:var(--text-muted);margin-bottom:1.25rem">
+              <i class="bi bi-info-circle text-accent me-1"></i>
+              <strong style="color:var(--text)">Per i video YouTube:</strong><br>
+              Usa il formato embed:<br>
+              <code style="color:var(--accent);font-size:.75rem">https://www.youtube.com/embed/ID_VIDEO</code>
+            </div>
+
+            <button type="submit" class="btn-karate" style="width:100%;justify-content:center">
+              <i class="bi bi-plus-lg"></i> Aggiungi alla Galleria
+            </button>
+          </form>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<script>
+function updateUrlLabel() {
+  const type = document.getElementById('media-type').value;
+  const label = document.getElementById('url-label');
+  const hint  = document.getElementById('url-hint');
+  const input = document.getElementById('url-input');
+  if (type === 'video') {
+    label.textContent = 'URL Embed YouTube';
+    input.placeholder = 'https://www.youtube.com/embed/VIDEO_ID';
+    hint.textContent = 'Usa il formato embed di YouTube (youtube.com/embed/ID).';
+  } else {
+    label.textContent = 'URL Immagine';
+    input.placeholder = 'https://esempio.com/foto.jpg';
+    hint.textContent = "Inserisci l'URL di un'immagine. Lascia vuoto per usare il placeholder.";
+  }
+}
+</script>
+{% endblock %}

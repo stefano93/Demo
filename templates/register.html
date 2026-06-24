@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Registrati — ASD Dojo Karate{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+  <div class="auth-card fade-in-up" style="max-width:500px">
+
+    <div class="auth-logo">
+      <div class="brand-icon">🥋</div>
+      <h2>ASD Dojo Karate</h2>
+      <p>Crea il tuo account atleta</p>
+    </div>
+
+    <h1 style="font-size:1.6rem;margin-bottom:.25rem">Registrazione</h1>
+    <p style="color:var(--text-muted);font-size:.9rem;margin-bottom:1.75rem">
+      Compila i campi per creare il tuo account.
+    </p>
+
+    <form method="POST" action="{{ url_for('registrazione') }}" novalidate>
+
+      <div class="form-group">
+        <label class="form-label" for="username">
+          <i class="bi bi-person me-1"></i>Username
+        </label>
+        <input
+          type="text"
+          id="username"
+          name="username"
+          class="form-control"
+          placeholder="il_tuo_username"
+          required
+          minlength="3"
+          maxlength="30"
+          autocomplete="username"
+          value="{{ form_data.get('username', '') }}">
+        <div class="form-hint">Minimo 3 caratteri. Visibile agli altri utenti.</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="email">
+          <i class="bi bi-envelope me-1"></i>Email
+        </label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          class="form-control"
+          placeholder="la-tua@email.it"
+          required
+          autocomplete="email"
+          value="{{ form_data.get('email', '') }}">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="password">
+          <i class="bi bi-lock me-1"></i>Password
+        </label>
+        <div style="position:relative">
+          <input
+            type="password"
+            id="password"
+            name="password"
+            class="form-control"
+            placeholder="Minimo 8 caratteri"
+            required
+            minlength="8"
+            autocomplete="new-password"
+            style="padding-right:3rem">
+          <button type="button"
+                  onclick="togglePwd('password', this)"
+                  style="position:absolute;right:.75rem;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:1rem">
+            <i class="bi bi-eye"></i>
+          </button>
+        </div>
+        <div class="form-hint" id="pwd-strength"></div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="confirm_password">
+          <i class="bi bi-lock-fill me-1"></i>Conferma Password
+        </label>
+        <input
+          type="password"
+          id="confirm_password"
+          name="confirm_password"
+          class="form-control"
+          placeholder="Ripeti la password"
+          required
+          autocomplete="new-password">
+        <div class="form-hint" id="pwd-match"></div>
+      </div>
+
+      <div style="font-size:.8rem;color:var(--text-muted);margin-bottom:1.25rem;padding:.75rem;background:rgba(255,255,255,0.03);border-radius:8px;border:1px solid var(--border)">
+        <i class="bi bi-shield-check text-accent me-1"></i>
+        Registrandoti accetti il regolamento dell'associazione e autorizzi il trattamento dei tuoi dati
+        in conformità al GDPR per finalità sportive e associative.
+      </div>
+
+      <button type="submit" class="btn-karate" style="width:100%;justify-content:center">
+        <i class="bi bi-person-plus"></i> Crea Account
+      </button>
+    </form>
+
+    <div class="divider">già registrato?</div>
+
+    <div class="text-center" style="font-size:.9rem;color:var(--text-muted)">
+      <a href="{{ url_for('login') }}" style="color:var(--accent);font-weight:600">
+        <i class="bi bi-box-arrow-in-right me-1"></i>Accedi al tuo account
+      </a>
+    </div>
+
+  </div>
+</div>
+
+<script>
+function togglePwd(id, btn) {
+  const input = document.getElementById(id);
+  const isText = input.type === 'text';
+  input.type = isText ? 'password' : 'text';
+  btn.querySelector('i').className = isText ? 'bi bi-eye' : 'bi bi-eye-slash';
+}
+</script>
+{% endblock %}

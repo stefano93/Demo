@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}ASD Dojo Karate{% endblock %}</title>
+  <meta name="description" content="Associazione Sportiva Dilettantistica di Karate. Corsi per bambini e adulti, gare agonistiche, stage e molto altro.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- ── Navbar ─────────────────────────────────────── -->
+<nav class="navbar navbar-expand-lg">
+  <div class="container">
+    <a class="navbar-brand" href="{{ url_for('index') }}">
+      <div class="brand-icon">🥋</div>
+      <span>ASD Dojo Karate</span>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav mx-auto gap-1">
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'index' %}active{% endif %}" href="{{ url_for('index') }}">
+            <i class="bi bi-house me-1"></i>Home
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'calendario' %}active{% endif %}" href="{{ url_for('calendario') }}">
+            <i class="bi bi-calendar3 me-1"></i>Calendario
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'galleria' %}active{% endif %}" href="{{ url_for('galleria') }}">
+            <i class="bi bi-images me-1"></i>Galleria
+          </a>
+        </li>
+        {% if session.get('role') == 'admin' %}
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+            <i class="bi bi-shield-check me-1"></i>Admin
+          </a>
+          <ul class="dropdown-menu dropdown-menu-dark">
+            <li><a class="dropdown-item" href="{{ url_for('admin_eventi') }}"><i class="bi bi-calendar-plus me-2"></i>Gestione Eventi</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('admin_galleria') }}"><i class="bi bi-image me-2"></i>Gestione Galleria</a></li>
+          </ul>
+        </li>
+        {% endif %}
+      </ul>
+
+      <div class="d-flex align-items-center gap-2">
+        {% if session.get('user_id') %}
+          <a href="{{ url_for('dashboard') }}" class="btn-outline-karate btn-sm-karate" style="text-decoration:none">
+            <i class="bi bi-person-circle"></i> {{ session.username }}
+          </a>
+          <a href="{{ url_for('logout') }}" class="btn-karate btn-sm-karate" style="text-decoration:none">
+            <i class="bi bi-box-arrow-right"></i> Esci
+          </a>
+        {% else %}
+          <a href="{{ url_for('login') }}" class="btn-outline-karate btn-sm-karate" style="text-decoration:none">
+            <i class="bi bi-box-arrow-in-right"></i> Accedi
+          </a>
+          <a href="{{ url_for('registrazione') }}" class="btn-karate btn-sm-karate" style="text-decoration:none">
+            <i class="bi bi-person-plus"></i> Registrati
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ── Flash Messages ──────────────────────────────── -->
+<div class="flash-container">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <div class="flash-item alert alert-{{ category }}">
+        {% if category == 'success' %}<i class="bi bi-check-circle-fill"></i>
+        {% elif category == 'danger' %}<i class="bi bi-exclamation-triangle-fill"></i>
+        {% elif category == 'warning' %}<i class="bi bi-exclamation-circle-fill"></i>
+        {% else %}<i class="bi bi-info-circle-fill"></i>{% endif %}
+        {{ message }}
+      </div>
+    {% endfor %}
+  {% endwith %}
+</div>
+
+<!-- ── Main Content ────────────────────────────────── -->
+<main>
+  {% block content %}{% endblock %}
+</main>
+
+<!-- ── Footer ─────────────────────────────────────── -->
+<footer class="footer">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <div class="footer-brand d-flex align-items-center gap-2 mb-3">
+          <div class="brand-icon" style="width:38px;height:38px;font-size:1.1rem">🥋</div>
+          ASD Dojo Karate
+        </div>
+        <p class="footer-desc">Associazione Sportiva Dilettantistica affiliata FIJLKAM.<br>
+        Corsi per bambini e adulti, agonismo e formazione dal 1985.</p>
+        <div class="footer-social mt-3">
+          <a href="#" class="social-icon" title="Facebook"><i class="bi bi-facebook"></i></a>
+          <a href="#" class="social-icon" title="Instagram"><i class="bi bi-instagram"></i></a>
+          <a href="#" class="social-icon" title="YouTube"><i class="bi bi-youtube"></i></a>
+          <a href="#" class="social-icon" title="WhatsApp"><i class="bi bi-whatsapp"></i></a>
+        </div>
+      </div>
+
+      <div class="col-6 col-lg-2">
+        <h5>Navigazione</h5>
+        <ul>
+          <li><a href="{{ url_for('index') }}">Home</a></li>
+          <li><a href="{{ url_for('calendario') }}">Calendario</a></li>
+          <li><a href="{{ url_for('galleria') }}">Galleria</a></li>
+          <li><a href="{{ url_for('login') }}">Area Riservata</a></li>
+        </ul>
+      </div>
+
+      <div class="col-6 col-lg-3">
+        <h5>Orari Dojo</h5>
+        <ul>
+          <li><small class="text-muted-k">Lun / Mer / Ven</small></li>
+          <li style="color:var(--text)">18:00 – 19:30 (bambini)</li>
+          <li style="color:var(--text)">19:30 – 21:00 (adulti)</li>
+          <li class="mt-2"><small class="text-muted-k">Martedì / Giovedì</small></li>
+          <li style="color:var(--text)">18:30 – 20:00 (agonisti)</li>
+        </ul>
+      </div>
+
+      <div class="col-lg-3">
+        <h5>Contatti</h5>
+        <ul>
+          <li><a href="mailto:info@karatedojo.it"><i class="bi bi-envelope me-2"></i>info@karatedojo.it</a></li>
+          <li><a href="tel:+390612345678"><i class="bi bi-telephone me-2"></i>06 1234 5678</a></li>
+          <li><span style="color:var(--text-muted)"><i class="bi bi-geo-alt me-2"></i>Via Roma 45, 00100 Roma</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© {{ 2026 }} ASD Dojo Karate — P.IVA 12345678901 — Affiliata FIJLKAM</span>
+      <span>Made with ❤️ for Karate</span>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>
