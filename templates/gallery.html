@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}Galleria — ASD Dojo Karate{% endblock %}
+
+{% block content %}
+
+<div class="page-hero">
+  <div class="container">
+    <nav aria-label="breadcrumb" style="margin-bottom:.75rem">
+      <ol class="breadcrumb" style="background:none;padding:0;font-size:.85rem">
+        <li class="breadcrumb-item"><a href="{{ url_for('index') }}" style="color:var(--text-muted)">Home</a></li>
+        <li class="breadcrumb-item active" style="color:var(--text-muted)">Galleria</li>
+      </ol>
+    </nav>
+    <h1><i class="bi bi-images text-accent me-2"></i>Galleria</h1>
+    <p>Fotografie e video dei nostri atleti, gare ed eventi speciali.</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+
+    <!-- Tabs -->
+    <div class="gallery-tabs">
+      <button class="gallery-tab active" data-tab="foto">
+        <i class="bi bi-image me-2"></i>Foto ({{ images|length }})
+      </button>
+      <button class="gallery-tab" data-tab="video">
+        <i class="bi bi-play-circle me-2"></i>Video ({{ videos|length }})
+      </button>
+    </div>
+
+    <!-- Images Section -->
+    <div class="gallery-section" data-section="foto">
+      {% if images %}
+      <div class="gallery-grid">
+        {% set placeholder_classes = ['gp-1','gp-2','gp-3','gp-4','gp-5','gp-6'] %}
+        {% for img in images %}
+        <div class="gallery-card"
+             {% if img.url %}data-src="{{ img.url }}"{% endif %}
+             title="{{ img.title }}">
+          <div class="gallery-img-wrap">
+            {% if img.url %}
+              <img src="{{ img.url }}"
+                   alt="{{ img.title }}"
+                   loading="lazy"
+                   onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+            {% endif %}
+            <div class="gallery-placeholder {{ placeholder_classes[loop.index0 % 6] }}"
+                 style="{{ 'display:none' if img.url else 'display:flex' }}">
+              <span style="font-size:3.5rem">🥋</span>
+              <span>{{ img.title[:20] }}</span>
+            </div>
+            <div class="gallery-overlay">
+              <i class="bi bi-zoom-in gallery-overlay-icon"></i>
+            </div>
+          </div>
+          <div class="gallery-caption">
+            <h5>{{ img.title }}</h5>
+            {% if img.description %}
+            <p>{{ img.description }}</p>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="text-center py-5" style="color:var(--text-muted)">
+        <i class="bi bi-image" style="font-size:3.5rem;opacity:.3"></i>
+        <p class="mt-3">Nessuna foto disponibile.</p>
+        {% if session.get('role') == 'admin' %}
+        <a href="{{ url_for('admin_galleria') }}" class="btn-karate mt-2" style="text-decoration:none">
+          <i class="bi bi-plus"></i> Aggiungi Foto
+        </a>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Videos Section -->
+    <div class="gallery-section" data-section="video" style="display:none">
+      {% if videos %}
+      <div class="video-grid">
+        {% for vid in videos %}
+        <div class="video-card">
+          {% if vid.url %}
+          <div class="video-wrap">
+            <iframe
+              src="{{ vid.url }}"
+              title="{{ vid.title }}"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen
+              loading="lazy">
+            </iframe>
+          </div>
+          {% else %}
+          <div style="aspect-ratio:16/9;background:var(--bg-secondary);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:.5rem;color:var(--text-muted)">
+            <i class="bi bi-play-circle" style="font-size:3rem"></i>
+            <small>URL video non configurato</small>
+          </div>
+          {% endif %}
+          <div class="video-info">
+            <h5>{{ vid.title }}</h5>
+            {% if vid.description %}<p>{{ vid.description }}</p>{% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="text-center py-5" style="color:var(--text-muted)">
+        <i class="bi bi-play-circle" style="font-size:3.5rem;opacity:.3"></i>
+        <p class="mt-3">Nessun video disponibile.</p>
+        {% if session.get('role') == 'admin' %}
+        <a href="{{ url_for('admin_galleria') }}" class="btn-karate mt-2" style="text-decoration:none">
+          <i class="bi bi-plus"></i> Aggiungi Video
+        </a>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+
+    {% if session.get('role') == 'admin' %}
+    <div class="text-center mt-5">
+      <a href="{{ url_for('admin_galleria') }}" class="btn-karate" style="text-decoration:none">
+        <i class="bi bi-pencil-square"></i> Gestisci Galleria
+      </a>
+    </div>
+    {% endif %}
+
+  </div>
+</section>
+
+<!-- Lightbox -->
+<div id="lightbox" class="lightbox" role="dialog" aria-label="Visualizzazione immagine">
+  <button class="lightbox-close" aria-label="Chiudi">×</button>
+  <img src="" alt="Immagine ingrandita">
+</div>
+
+{% endblock %}

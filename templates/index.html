@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+{% block title %}ASD Dojo Karate — Home{% endblock %}
+
+{% block content %}
+
+<!-- ── Hero ─────────────────────────────────────────── -->
+<section class="hero">
+  <!-- Decorative SVG -->
+  <svg class="hero-graphic" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="200" cy="200" r="180" stroke="white" stroke-width="2"/>
+    <circle cx="200" cy="200" r="140" stroke="white" stroke-width="1" stroke-dasharray="8 4"/>
+    <path d="M200 60 L280 160 L340 240 L200 340 L60 240 L120 160 Z" stroke="white" stroke-width="2" fill="none"/>
+    <path d="M200 100 L260 180 L300 230 L200 300 L100 230 L140 180 Z" stroke="white" stroke-width="1" fill="none"/>
+    <circle cx="200" cy="200" r="20" fill="white" fill-opacity="0.3"/>
+    <line x1="200" y1="60" x2="200" y2="340" stroke="white" stroke-width="0.5" opacity="0.4"/>
+    <line x1="60" y1="200" x2="340" y2="200" stroke="white" stroke-width="0.5" opacity="0.4"/>
+    <line x1="100" y1="100" x2="300" y2="300" stroke="white" stroke-width="0.5" opacity="0.4"/>
+    <line x1="300" y1="100" x2="100" y2="300" stroke="white" stroke-width="0.5" opacity="0.4"/>
+  </svg>
+
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-7 hero-content">
+        <div class="hero-tag">🏆 Affiliato FIJLKAM dal 1985</div>
+        <h1>
+          Il Karate è<br>
+          <span>Disciplina</span>,<br>
+          Rispetto e Forza.
+        </h1>
+        <p>
+          Entra a far parte di una delle associazioni di karate più storiche d'Italia.
+          Corsi per tutte le età, agonismo di alto livello e una grande famiglia sportiva.
+        </p>
+        <div class="hero-buttons">
+          <a href="{{ url_for('registrazione') }}" class="btn-karate" style="text-decoration:none">
+            <i class="bi bi-person-plus"></i> Iscriviti Ora
+          </a>
+          <a href="{{ url_for('calendario') }}" class="btn-outline-karate" style="text-decoration:none">
+            <i class="bi bi-calendar3"></i> Prossimi Eventi
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Stats ─────────────────────────────────────────── -->
+<div class="stats-bar">
+  <div class="container">
+    <div class="row g-3 text-center">
+      <div class="col-6 col-md-3 stat-item">
+        <div class="stat-number" data-count="40" data-suffix="+">0+</div>
+        <div class="stat-label">Anni di storia</div>
+      </div>
+      <div class="col-6 col-md-3 stat-item">
+        <div class="stat-number" data-count="300" data-suffix="+">0+</div>
+        <div class="stat-label">Atleti iscritti</div>
+      </div>
+      <div class="col-6 col-md-3 stat-item">
+        <div class="stat-number" data-count="150" data-suffix="+">0+</div>
+        <div class="stat-label">Medaglie vinte</div>
+      </div>
+      <div class="col-6 col-md-3 stat-item">
+        <div class="stat-number" data-count="12" data-suffix="">0</div>
+        <div class="stat-label">Maestri e istruttori</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Chi Siamo ──────────────────────────────────────── -->
+<section class="section">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <div class="accent-line"></div>
+        <h2 class="section-title">Chi Siamo</h2>
+        <p class="mb-3" style="color:rgba(241,245,249,0.75)">
+          L'ASD Dojo Karate è un'associazione sportiva fondata nel 1985 con la missione
+          di diffondere i valori del karate tradizionale: <strong style="color:var(--accent)">rispetto</strong>,
+          <strong style="color:var(--accent)">disciplina</strong> e <strong style="color:var(--accent)">perseveranza</strong>.
+        </p>
+        <p style="color:rgba(241,245,249,0.75)">
+          I nostri programmi coprono ogni fascia d'età, dai bambini di 5 anni agli adulti,
+          con percorsi sia amatoriali che agonistici. I nostri atleti hanno conquistato
+          titoli regionali, nazionali e internazionali.
+        </p>
+        <a href="{{ url_for('galleria') }}" class="btn-karate mt-3" style="text-decoration:none">
+          <i class="bi bi-images"></i> Guarda la Galleria
+        </a>
+      </div>
+      <div class="col-lg-6">
+        <div class="row g-3">
+          {% set features = [
+            ('🎯', 'Karate Tradizionale', 'Stile Shotokan con insegnamento delle kata classiche e kumite.'),
+            ('🏆', 'Agonismo', 'Programma agonistico per partecipare a gare regionali, nazionali e internazionali.'),
+            ('👨‍👩‍👧', 'Corsi per Famiglie', 'Attività per bambini dai 5 anni, ragazzi e adulti. La famiglia karate cresce insieme.'),
+            ('🥋', 'Maestri Certificati', 'Tutti i nostri istruttori sono certificati FIJLKAM e aggiornati continuamente.'),
+          ] %}
+          {% for icon, title, desc in features %}
+          <div class="col-6">
+            <div class="card-karate">
+              <div class="about-icon">{{ icon }}</div>
+              <h5 style="font-size:1rem;margin-bottom:.5rem">{{ title }}</h5>
+              <p style="font-size:.85rem;color:var(--text-muted);margin:0">{{ desc }}</p>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Prossimi Eventi ─────────────────────────────────── -->
+<section class="section section-dark">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="accent-line centered"></div>
+      <h2 class="section-title">Prossimi Eventi</h2>
+      <p class="section-subtitle">Resta aggiornato sulle gare, stage ed esami</p>
+    </div>
+
+    {% if upcoming_events %}
+    <div class="row g-4">
+      {% for event in upcoming_events %}
+      <div class="col-md-4">
+        <div class="event-card">
+          <div class="event-card-accent"></div>
+          <div class="event-card-body">
+            <span class="event-badge">{{ event.category }}</span>
+            <h3>{{ event.title }}</h3>
+            <p>{{ event.description[:120] }}{% if event.description|length > 120 %}…{% endif %}</p>
+            <div class="event-meta">
+              <span><i class="bi bi-calendar3"></i>
+                {% set parts = event.date.split('-') %}
+                {% set mnames = ['','Gen','Feb','Mar','Apr','Mag','Giu','Lug','Ago','Set','Ott','Nov','Dic'] %}
+                {{ parts[2] | int }} {{ mnames[parts[1] | int] }} {{ parts[0] }}
+              </span>
+              <span><i class="bi bi-clock"></i> {{ event.time or 'Orario da definire' }}</span>
+              <span><i class="bi bi-geo-alt"></i> {{ event.location }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-4" style="color:var(--text-muted)">
+      <i class="bi bi-calendar-x" style="font-size:3rem"></i>
+      <p class="mt-2">Nessun evento programmato al momento.</p>
+    </div>
+    {% endif %}
+
+    <div class="text-center mt-4">
+      <a href="{{ url_for('calendario') }}" class="btn-outline-karate" style="text-decoration:none">
+        <i class="bi bi-calendar3"></i> Vedi Calendario Completo
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ── Discipline ─────────────────────────────────────── -->
+<section class="section">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="accent-line centered"></div>
+      <h2 class="section-title">Le Nostre Discipline</h2>
+      <p class="section-subtitle">Tre pilastri del karate tradizionale</p>
+    </div>
+    <div class="row g-4">
+      {% set disciplines = [
+        ('🥋', 'KATA', 'La forma del karate. Una sequenza codificata di tecniche che insegna principi di combattimento contro avversari immaginari. Allenamento mentale e fisico nella sua forma più pura.'),
+        ('⚔️', 'KUMITE', 'Il combattimento del karate. Dall\'ippon kumite al jiyu kumite, gli atleti imparano a applicare le tecniche in situazioni di vera sparring, con controllo e rispetto.'),
+        ('💪', 'KIHON', 'Le tecniche fondamentali. Colpi, parate e calci eseguiti con precisione assoluta. Il kihon è la base di tutto: senza fondamenta solide non si costruisce niente di grande.'),
+      ] %}
+      {% for icon, title, desc in disciplines %}
+      <div class="col-md-4">
+        <div class="card-karate text-center">
+          <div style="font-size:3.5rem;margin-bottom:1rem">{{ icon }}</div>
+          <h3 style="font-size:1.5rem;color:var(--accent);margin-bottom:0.75rem">{{ title }}</h3>
+          <p style="color:rgba(241,245,249,0.7);font-size:.9rem">{{ desc }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA ────────────────────────────────────────────── -->
+<section style="background:linear-gradient(135deg,var(--accent),#7c0a02);padding:5rem 0">
+  <div class="container text-center">
+    <h2 style="font-size:clamp(1.8rem,4vw,2.8rem);font-family:'Oswald',sans-serif;color:#fff;margin-bottom:1rem">
+      Pronto a iniziare il tuo percorso?
+    </h2>
+    <p style="color:rgba(255,255,255,0.85);font-size:1.1rem;margin-bottom:2rem;max-width:550px;margin-left:auto;margin-right:auto">
+      Unisciti alla nostra famiglia. Prima lezione gratuita per tutti i nuovi iscritti.
+    </p>
+    <div class="d-flex gap-3 justify-content-center flex-wrap">
+      <a href="{{ url_for('registrazione') }}" style="background:#fff;color:var(--accent);text-decoration:none;padding:.7rem 2rem;border-radius:6px;font-family:'Oswald',sans-serif;font-size:1rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;transition:all .2s;display:inline-flex;align-items:center;gap:.5rem">
+        <i class="bi bi-person-plus"></i> Iscriviti Gratis
+      </a>
+      <a href="mailto:info@karatedojo.it" style="background:transparent;color:#fff;text-decoration:none;padding:.7rem 2rem;border-radius:6px;font-family:'Oswald',sans-serif;font-size:1rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border:2px solid rgba(255,255,255,0.6);transition:all .2s;display:inline-flex;align-items:center;gap:.5rem">
+        <i class="bi bi-envelope"></i> Contattaci
+      </a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
