@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Confronto XML — Upload</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: #f4f5f7; color: #1f2430; }
+  header { background: #1e293b; color: #fff; padding: 18px 28px; }
+  header h1 { margin: 0 0 4px; font-size: 21px; }
+  header .sotto { color: #cbd5e1; font-size: 13px; }
+  main { max-width: 860px; margin: 0 auto; padding: 24px 28px 60px; }
+  .riquadro { background: #fff; border: 1px solid #e2e4e8; border-radius: 10px; padding: 20px 24px; margin-bottom: 18px; }
+  h2 { font-size: 16px; margin: 0 0 6px; }
+  p.descrizione { margin: 0 0 14px; font-size: 13.5px; color: #475569; }
+  label.campo { display: block; font-weight: 600; font-size: 14px; margin: 14px 0 6px; }
+  input[type="file"], input[type="text"] { width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 8px; background: #f8fafc; font-size: 13.5px; }
+  .suggerimento { font-size: 12.5px; color: #64748b; margin-top: 4px; }
+  button { margin-top: 20px; background: #1e293b; color: #fff; border: 0; border-radius: 8px; padding: 12px 26px; font-size: 15px; font-weight: 600; cursor: pointer; }
+  button:hover { background: #334155; }
+  .errore { border-left: 4px solid #dc2626; background: #fef2f2; color: #991b1b; padding: 12px 16px; border-radius: 8px; margin-bottom: 18px; font-size: 14px; }
+  code { background: #eef0f3; padding: 1px 5px; border-radius: 4px; font-size: 12.5px; }
+  details.aiuto { font-size: 13.5px; color: #334155; margin-top: 10px; }
+  details.aiuto pre { background: #f1f5f9; padding: 10px 12px; border-radius: 8px; overflow-x: auto; font-size: 12.5px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Confronto coppie di file XML</h1>
+  <div class="sotto">Verifica delle mappature dopo un upgrade di sistema: path XML e contenuto dei tag</div>
+</header>
+<main>
+  {% if errore %}<div class="errore">{{ errore }}</div>{% endif %}
+
+  <form method="post" action="/confronta" enctype="multipart/form-data">
+    <div class="riquadro">
+      <h2>1. File XML</h2>
+      <p class="descrizione">Carica i file prodotti dal sistema <b>prima</b> dell'upgrade (vecchi) e quelli prodotti <b>dopo</b> (nuovi). Puoi selezionare piu' file per campo.</p>
+      <label class="campo" for="vecchi">File XML vecchi</label>
+      <input type="file" id="vecchi" name="vecchi" accept=".xml,text/xml" multiple required>
+      <label class="campo" for="nuovi">File XML nuovi</label>
+      <input type="file" id="nuovi" name="nuovi" accept=".xml,text/xml" multiple required>
+    </div>
+
+    <div class="riquadro">
+      <h2>2. Abbinamento delle coppie</h2>
+      <p class="descrizione">Indica come abbinare ogni file vecchio al corrispondente file nuovo.</p>
+
+      <label class="campo" for="coppie">File CSV delle coppie (opzionale)</label>
+      <input type="file" id="coppie" name="coppie" accept=".csv,text/csv">
+      <div class="suggerimento">Colonne <code>file_vecchio;file_nuovo</code> oppure <code>id</code> (con opzionale <code>id_path</code>). Separatore <code>;</code> o <code>,</code>.</div>
+
+      <label class="campo" for="id_path">Path identificativo (opzionale)</label>
+      <input type="text" id="id_path" name="id_path" placeholder="/Documento/Testata/IdFile" value="{{ id_path or '' }}">
+      <div class="suggerimento">Path del tag (o attributo, es. <code>/Documento/@id</code>) che contiene l'ID univoco del file: i file vecchi e nuovi con lo stesso ID vengono confrontati tra loro. Usato dal CSV in modalita' <code>id</code> o, senza CSV, per abbinare automaticamente tutti i file.</div>
+
+      <details class="aiuto">
+        <summary>Esempi di CSV</summary>
+        <pre>modalita' per nome file:
+file_vecchio;file_nuovo
+ordine_001_v1.xml;ordine_001_v2.xml
+
+modalita' per ID (con path nel CSV):
+id;id_path
+ORD-2026-001;/Ordine/Testata/IdOrdine
+
+modalita' per ID (path indicato nel campo qui sopra):
+id
+ORD-2026-001
+ORD-2026-002</pre>
+      </details>
+      <p class="descrizione" style="margin-top:12px">Senza CSV e senza path identificativo, i file vengono abbinati per <b>nome file identico</b>.</p>
+    </div>
+
+    <button type="submit">Confronta e genera report</button>
+  </form>
+</main>
+</body>
+</html>

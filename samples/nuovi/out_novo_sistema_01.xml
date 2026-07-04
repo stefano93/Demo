@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Ordine versione="2.0">
+  <Testata>
+    <IdOrdine>ORD-2026-001</IdOrdine>
+    <DataOrdine>2026-03-01</DataOrdine>
+    <CodiceCliente>CL-778</CodiceCliente>
+    <Urgente>true</Urgente>
+  </Testata>
+  <Anagrafiche>
+    <RagioneSociale>Rossi S.p.A.</RagioneSociale>
+  </Anagrafiche>
+  <Righe>
+    <Riga numero="1">
+      <CodiceArticolo>ART-100</CodiceArticolo>
+      <Quantita>2</Quantita>
+      <PrezzoUnitario>1234.50</PrezzoUnitario>
+    </Riga>
+    <Riga numero="2">
+      <CodiceArticolo>ART-200</CodiceArticolo>
+      <Quantita>6</Quantita>
+      <PrezzoUnitario>19.90</PrezzoUnitario>
+    </Riga>
+  </Righe>
+  <Totali>
+    <Imponibile>2588.30</Imponibile>
+    <Valuta codice="EUR"/>
+  </Totali>
+</Ordine>

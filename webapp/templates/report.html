@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Report confronto XML</title>
+<style>
+  :root {
+    --uguale: #6b7280; --formato: #b45309; --valore: #b91c1c;
+    --spostato: #6d28d9; --solo_vecchio: #0e7490; --solo_nuovo: #15803d;
+    --sfondo: #f4f5f7; --carta: #ffffff; --bordo: #e2e4e8; --testo: #1f2430;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: var(--sfondo); color: var(--testo); }
+  header { background: #1e293b; color: #fff; padding: 18px 28px; }
+  header h1 { margin: 0 0 4px; font-size: 21px; }
+  header .sotto { color: #cbd5e1; font-size: 13px; }
+  main { max-width: 1280px; margin: 0 auto; padding: 20px 28px 60px; }
+  .riquadro { background: var(--carta); border: 1px solid var(--bordo); border-radius: 10px; padding: 16px 20px; margin-bottom: 18px; }
+  .totali { display: flex; flex-wrap: wrap; gap: 10px; }
+  .badge { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; background: #eef0f3; }
+  .pallino { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .avvisi { border-left: 4px solid #d97706; }
+  .avvisi ul { margin: 6px 0 0 18px; padding: 0; font-size: 13.5px; }
+  details.coppia { background: var(--carta); border: 1px solid var(--bordo); border-radius: 10px; margin-bottom: 14px; overflow: hidden; }
+  details.coppia > summary { cursor: pointer; list-style: none; padding: 14px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  details.coppia > summary::-webkit-details-marker { display: none; }
+  .esito { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 6px; letter-spacing: .04em; }
+  .esito.OK { background: #dcfce7; color: #166534; }
+  .esito.DIFFORME { background: #fee2e2; color: #991b1b; }
+  .esito.ERRORE { background: #fef3c7; color: #92400e; }
+  .nomi-file { font-size: 14px; }
+  .nomi-file b { font-weight: 600; }
+  .freccia { color: #94a3b8; }
+  .mini-conteggi { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; font-size: 12px; }
+  .mini-conteggi span { padding: 3px 8px; border-radius: 6px; background: #f1f2f5; font-weight: 600; }
+  .contenuto-coppia { border-top: 1px solid var(--bordo); padding: 14px 20px 20px; }
+  .filtri { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-bottom: 12px; font-size: 13px; }
+  .filtri label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+  .filtri input[type="search"] { padding: 6px 10px; border: 1px solid var(--bordo); border-radius: 7px; min-width: 230px; font-size: 13px; }
+  .contenitore-tabella { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--bordo); vertical-align: top; }
+  th { background: #f8fafc; position: sticky; top: 0; font-size: 12px; text-transform: uppercase; letter-spacing: .03em; color: #475569; }
+  td.categoria { white-space: nowrap; font-weight: 700; font-size: 12px; }
+  td .path { font-family: ui-monospace, Consolas, monospace; font-size: 12px; word-break: break-all; }
+  td .valore { font-family: ui-monospace, Consolas, monospace; font-size: 12px; word-break: break-all; background: #f6f7f9; padding: 1px 5px; border-radius: 4px; display: inline-block; }
+  tr[data-cat="uguale"] td.categoria { color: var(--uguale); }
+  tr[data-cat="formato"] td.categoria { color: var(--formato); }
+  tr[data-cat="valore"] td.categoria { color: var(--valore); }
+  tr[data-cat="spostato"] td.categoria { color: var(--spostato); }
+  tr[data-cat="solo_vecchio"] td.categoria { color: var(--solo_vecchio); }
+  tr[data-cat="solo_nuovo"] td.categoria { color: var(--solo_nuovo); }
+  .errore-coppia { color: #92400e; background: #fef3c7; border-radius: 8px; padding: 10px 14px; font-size: 14px; }
+  .nota { color: #64748b; font-size: 12px; }
+  .vuoto { color: #94a3b8; font-style: italic; font-size: 12px; }
+  .legenda { font-size: 12.5px; color: #475569; margin-top: 6px; }
+  a.bottone { display: inline-block; padding: 8px 14px; border-radius: 8px; background: #1e293b; color: #fff; text-decoration: none; font-size: 13px; font-weight: 600; margin-right: 8px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Report confronto XML — Vecchio vs Nuovo</h1>
+  <div class="sotto">Generato il {{ generato_il }} · {{ risultati|length }} coppie confrontate</div>
+</header>
+<main>
+
+  {% if token is defined and token %}
+  <div class="riquadro">
+    <a class="bottone" href="/scarica/{{ token }}/report.html">Scarica report HTML</a>
+    <a class="bottone" href="/scarica/{{ token }}/discrepanze.csv">Esporta CSV</a>
+    <a class="bottone" href="/scarica/{{ token }}/risultati.json">Esporta JSON</a>
+    <a class="bottone" style="background:#475569" href="/">Nuovo confronto</a>
+  </div>
+  {% endif %}
+
+  <div class="riquadro">
+    <h2 style="margin:0 0 10px;font-size:16px">Riepilogo complessivo</h2>
+    <div class="totali">
+      {% for cat in categorie %}
+      <span class="badge"><span class="pallino" style="background:var(--{{ cat }})"></span>
+        {{ etichette[cat] }}: {{ totali[cat] }}</span>
+      {% endfor %}
+    </div>
+    <div class="legenda">
+      <b>Formato diverso</b>: stesso valore logico scritto diversamente (es. <code>1.234,50</code> vs <code>1234.50</code>, <code>01/03/2026</code> vs <code>2026-03-01</code>).
+      <b>Path cambiato</b>: il valore esiste in entrambi i file ma la mappatura XML e' diversa.
+    </div>
+  </div>
+
+  {% if avvisi %}
+  <div class="riquadro avvisi">
+    <b>Avvisi di abbinamento</b>
+    <ul>{% for a in avvisi %}<li>{{ a }}</li>{% endfor %}</ul>
+  </div>
+  {% endif %}
+
+  {% for r in risultati %}
+  <details class="coppia" {% if r.esito != 'OK' %}open{% endif %}>
+    <summary>
+      <span class="esito {{ r.esito }}">{{ r.esito }}</span>
+      <span class="nomi-file"><b>{{ r.id_coppia }}</b> — {{ r.file_vecchio }} <span class="freccia">→</span> {{ r.file_nuovo }}</span>
+      <span class="mini-conteggi">
+        {% for cat in categorie if cat != 'uguale' and r.conteggi[cat] %}
+        <span style="color:var(--{{ cat }})">{{ etichette[cat] }}: {{ r.conteggi[cat] }}</span>
+        {% endfor %}
+        <span>Campi uguali: {{ r.conteggi['uguale'] }}</span>
+      </span>
+    </summary>
+    <div class="contenuto-coppia">
+      {% if r.errore %}
+      <div class="errore-coppia">{{ r.errore }}</div>
+      {% else %}
+      <div class="filtri">
+        <b>Filtra:</b>
+        {% for cat in categorie %}
+        <label><input type="checkbox" class="filtro-cat" data-cat="{{ cat }}"
+               {% if cat != 'uguale' %}checked{% endif %}>
+          <span style="color:var(--{{ cat }});font-weight:700">{{ etichette[cat] }}</span></label>
+        {% endfor %}
+        <input type="search" class="ricerca" placeholder="Cerca path o valore…">
+      </div>
+      <div class="contenitore-tabella">
+        <table>
+          <thead>
+            <tr><th>Tipo</th><th>Path vecchio</th><th>Path nuovo</th>
+                <th>Valore vecchio</th><th>Valore nuovo</th><th>Nota</th></tr>
+          </thead>
+          <tbody>
+            {% for d in r.discrepanze %}
+            <tr data-cat="{{ d.categoria }}" {% if d.categoria == 'uguale' %}hidden{% endif %}>
+              <td class="categoria">{{ etichette[d.categoria] }}</td>
+              <td>{% if d.path_vecchio %}<span class="path">{{ d.path_vecchio }}</span>{% else %}<span class="vuoto">—</span>{% endif %}</td>
+              <td>{% if d.path_nuovo %}<span class="path">{{ d.path_nuovo }}</span>{% else %}<span class="vuoto">—</span>{% endif %}</td>
+              <td>{% if d.categoria != 'solo_nuovo' %}<span class="valore">{{ d.valore_vecchio if d.valore_vecchio else '(vuoto)' }}</span>{% else %}<span class="vuoto">—</span>{% endif %}</td>
+              <td>{% if d.categoria != 'solo_vecchio' %}<span class="valore">{{ d.valore_nuovo if d.valore_nuovo else '(vuoto)' }}</span>{% else %}<span class="vuoto">—</span>{% endif %}</td>
+              <td class="nota">{{ d.nota }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endif %}
+    </div>
+  </details>
+  {% else %}
+  <div class="riquadro">Nessuna coppia da confrontare: controlla gli avvisi qui sopra.</div>
+  {% endfor %}
+
+</main>
+<script>
+  // filtri per categoria + ricerca testuale, indipendenti per ogni coppia
+  document.querySelectorAll('details.coppia').forEach(function (blocco) {
+    var filtri = blocco.querySelectorAll('.filtro-cat');
+    var ricerca = blocco.querySelector('.ricerca');
+    var righe = blocco.querySelectorAll('tbody tr');
+    function applica() {
+      var attive = {};
+      filtri.forEach(function (f) { attive[f.dataset.cat] = f.checked; });
+      var testo = ricerca ? ricerca.value.toLowerCase() : '';
+      righe.forEach(function (riga) {
+        var visibile = attive[riga.dataset.cat];
+        if (visibile && testo) {
+          visibile = riga.textContent.toLowerCase().indexOf(testo) !== -1;
+        }
+        riga.hidden = !visibile;
+      });
+    }
+    filtri.forEach(function (f) { f.addEventListener('change', applica); });
+    if (ricerca) ricerca.addEventListener('input', applica);
+  });
+</script>
+</body>
+</html>

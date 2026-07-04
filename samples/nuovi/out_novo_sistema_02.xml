@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Ordine versione="2.0">
+  <Testata>
+    <IdOrdine>ORD-2026-002</IdOrdine>
+    <DataOrdine>2026-03-15</DataOrdine>
+    <CodiceCliente>CL-901</CodiceCliente>
+    <Urgente>false</Urgente>
+  </Testata>
+  <Anagrafiche>
+    <RagioneSociale>Bianchi S.r.l.</RagioneSociale>
+  </Anagrafiche>
+  <Righe>
+    <Riga numero="1">
+      <CodiceArticolo>ART-300</CodiceArticolo>
+      <Quantita>10</Quantita>
+      <PrezzoUnitario>7.00</PrezzoUnitario>
+    </Riga>
+  </Righe>
+  <Totali>
+    <Imponibile>70.00</Imponibile>
+    <Valuta codice="EUR"/>
+  </Totali>
+</Ordine>
