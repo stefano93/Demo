@@ -1,10 +1,10 @@
 # Confronto coppie di file XML (upgrade di sistema)
 
-Strumento per confrontare coppie di file XML prodotti **prima** ("vecchio") e
-**dopo** ("nuovo") un upgrade di sistema, pensato sia per utenti tecnici XML
-sia per utenti funzionali. Confronta **tutti i campi** dei due file (elementi,
-testi e attributi) e genera un report che evidenzia le discrepanze di
-**mappatura** (path XML diversi) e di **contenuto** dei tag.
+Strumento **Java** per confrontare coppie di file XML prodotti **prima**
+("vecchio") e **dopo** ("nuovo") un upgrade di sistema, pensato sia per
+utenti tecnici XML sia per utenti funzionali. Confronta **tutti i campi**
+dei due file (elementi, testi e attributi) e genera un report che evidenzia
+le discrepanze di **mappatura** (path XML diversi) e di **contenuto** dei tag.
 
 ## Cosa rileva
 
@@ -18,28 +18,33 @@ testi e attributi) e genera un report che evidenzia le discrepanze di
 
 ## Architettura
 
-- `xmlcompare/` — libreria Python di analisi
-  - `comparator.py` — appiattimento dell'XML in campi `(path, valore)`, normalizzazione dei valori e classificazione delle discrepanze
-  - `pairing.py` — abbinamento delle coppie tramite CSV e/o estrazione dell'ID da un path
-  - `report.py` — export HTML / CSV / JSON
-  - `cli.py` — interfaccia a riga di comando
-- `webapp/` — applicazione web Flask (upload + report interattivo)
+- `src/main/java/xmlcompare/` — libreria di analisi
+  - `Appiattitore` — appiattimento dell'XML in campi `(path, valore)`
+  - `Normalizzatore` — forma canonica di numeri, date, booleani e spazi
+  - `Confrontatore` — abbinamento dei campi e classificazione delle discrepanze
+  - `Abbinatore`, `EstrattoreId`, `LettoreCsv` — abbinamento delle coppie
+    tramite CSV e/o estrazione dell'ID da un path
+  - `GeneratoreReport` — export HTML / CSV / JSON
+  - `Cli` — interfaccia a riga di comando
+- `src/main/java/xmlcompare/web/` — applicazione web (JDK `HttpServer`,
+  **zero dipendenze esterne a runtime**): upload + report interattivo
 - `samples/` — file di esempio per provare subito il tool
-- `tests/` — test unitari (`unittest`)
+- `src/test/java/` — test JUnit 5, incluso un test di integrazione
+  end-to-end del server web
 
-## Installazione
+## Requisiti e build
 
-Richiede Python 3.10+.
+Java 21+ e Maven.
 
 ```bash
-pip install -r requirements.txt
+mvn package          # compila, esegue i test e produce target/xmlcompare.jar
 ```
 
 ## Uso — applicazione web
 
 ```bash
-python3 webapp/app.py
-# poi apri http://127.0.0.1:5000
+java -jar target/xmlcompare.jar --server 8080
+# poi apri http://127.0.0.1:8080
 ```
 
 1. Carica i file XML **vecchi** e **nuovi** (selezione multipla).
@@ -50,7 +55,7 @@ python3 webapp/app.py
 ## Uso — riga di comando
 
 ```bash
-python3 -m xmlcompare.cli \
+java -jar target/xmlcompare.jar \
   --vecchi samples/vecchi --nuovi samples/nuovi \
   --coppie samples/coppie_per_id.csv \
   --out report.html --csv-out discrepanze.csv --json-out risultati.json
@@ -62,7 +67,7 @@ avvisi, `2` per errori d'uso — comodo per pipeline automatiche.
 ## Abbinamento delle coppie
 
 Il CSV delle coppie supporta due modalita', riconosciute dall'intestazione
-(separatore `;` o `,`):
+(separatore `;`, `,` o tab):
 
 **1. Per nome file**
 
@@ -93,13 +98,14 @@ abbinamento** del report, cosi' nessuna coppia si perde in silenzio.
 ## Test
 
 ```bash
-python3 -m unittest discover -s tests
+mvn test
 ```
 
 ## Prova rapida con i file di esempio
 
 ```bash
-python3 webapp/app.py
+mvn package
+java -jar target/xmlcompare.jar --server 8080
 # carica samples/vecchi/*.xml, samples/nuovi/*.xml e samples/coppie_per_id.csv
 ```
 
